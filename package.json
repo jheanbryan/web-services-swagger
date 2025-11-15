@@ -1,0 +1,22 @@
+{
+  "name": "aula-5-endpoint-estruturado",
+  "version": "1.0.0",
+  "description": "Markdown\r # API RESTful com Node.js, Express e SQLite",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "init-db": "node ./database/database.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "express": "^5.1.0",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
