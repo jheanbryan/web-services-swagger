@@ -7,73 +7,12 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerJsdoc = require('swagger-jsdoc');
 
 
-// --- Configuração do Swagger ---
-const swaggerOptions = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'API de Usuários (CRUD)',
-      version: '1.0.0',
-      description: 'Uma API simples para gerenciar usuários, documentada com Swagger',
-    },
-    servers: [
-      {
-        url: `http://localhost:${PORT}`,
-        description: 'Servidor de Desenvolvimento',
-      },
-    ],
-    components: {
-      schemas: {
-        Usuario: {
-          type: 'object',
-          required: ['nome', 'email'],
-          properties: {
-            id: {
-              type: 'integer',
-              description: 'O ID auto-gerado do usuário',
-              example: 1,
-            },
-            nome: {
-              type: 'string',
-              description: 'Nome do usuário',
-              example: 'João Silva',
-            },
-            email: {
-              type: 'string',
-              description: 'Email do usuário (único)',
-              example: 'joao.silva@email.com',
-            },
-          },
-        },
-        NovoUsuario: {
-          type: 'object',
-          required: ['nome', 'email'],
-          properties: {
-            nome: {
-              type: 'string',
-              description: 'Nome do usuário',
-              example: 'Maria Souza',
-            },
-            email: {
-              type: 'string',
-              description: 'Email do usuário (único)',
-              example: 'maria.souza@email.com',
-            },
-          },
-        },
-      },
-    },
-  },
-  apis: ['./app.js'],
-};
-
 /**
  * @swagger
  * tags:
  *   - name: Usuários
  *     description: Gerenciamento da API de Usuários
  */
-
 
 /**
  * @swagger
@@ -83,7 +22,7 @@ const swaggerOptions = {
  *     tags: [Usuários]
  *     responses:
  *       '200':
- *         description: Lista de usuários
+ *         description: Lista de usuários cadastrados
  *         content:
  *           application/json:
  *             schema:
@@ -101,33 +40,32 @@ const swaggerOptions = {
  */
 router.get('/', userController.getAllUsers);
 
-
 /**
  * @swagger
- * /usuarios:
+ * /usuarios/{id}:
  *   get:
- *     summary: Retorna todos os usuários
+ *     summary: Retorna um usuário pelo ID
  *     tags: [Usuários]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID do usuário
  *     responses:
  *       '200':
- *         description: Lista de usuários
+ *         description: Usuário encontrado
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Lista de usuários
- *                 data:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Usuario'
+ *               $ref: '#/components/schemas/Usuario'
+ *       '404':
+ *         description: Usuário não encontrado
  *       '500':
  *         description: Erro interno do servidor
  */
 router.get('/:id', userController.getUserById);
-
 
 /**
  * @swagger
@@ -149,18 +87,17 @@ router.get('/:id', userController.getUserById);
  *             schema:
  *               $ref: '#/components/schemas/Usuario'
  *       '400':
- *         description: Dados de entrada inválidos
+ *         description: Dados inválidos
  *       '500':
  *         description: Erro interno do servidor
  */
 router.post('/', validateUser, userController.createUser);
 
-
 /**
  * @swagger
  * /usuarios/{id}:
  *   put:
- *     summary: Atualiza um usuário pelo ID
+ *     summary: Atualiza completamente um usuário
  *     tags: [Usuários]
  *     parameters:
  *       - in: path
@@ -168,7 +105,6 @@ router.post('/', validateUser, userController.createUser);
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID do usuário
  *     requestBody:
  *       required: true
  *       content:
@@ -177,7 +113,7 @@ router.post('/', validateUser, userController.createUser);
  *             $ref: '#/components/schemas/NovoUsuario'
  *     responses:
  *       '200':
- *         description: Usuário atualizado com sucesso
+ *         description: Usuário atualizado
  *       '400':
  *         description: Dados inválidos
  *       '404':
@@ -187,12 +123,11 @@ router.post('/', validateUser, userController.createUser);
  */
 router.put('/:id', validateUser, userController.updateUser);
 
-
 /**
  * @swagger
  * /usuarios/{id}:
- *   delete:
- *     summary: Deleta um usuário pelo ID
+ *   patch:
+ *     summary: Atualiza parcialmente um usuário
  *     tags: [Usuários]
  *     parameters:
  *       - in: path
@@ -200,23 +135,32 @@ router.put('/:id', validateUser, userController.updateUser);
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID do usuário
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nome:
+ *                 type: string
+ *               email:
+ *                 type: string
  *     responses:
  *       '200':
- *         description: Usuário deletado com sucesso
+ *         description: Usuário atualizado parcialmente
  *       '404':
  *         description: Usuário não encontrado
  *       '500':
  *         description: Erro interno do servidor
  */
-router.patch('/:id', userController.patchUser); // Nova rota PATCH
-
+router.patch('/:id', userController.patchUser);
 
 /**
  * @swagger
  * /usuarios/{id}:
  *   delete:
- *     summary: Deleta um usuário pelo ID
+ *     summary: Deleta um usuário
  *     tags: [Usuários]
  *     parameters:
  *       - in: path
@@ -224,7 +168,6 @@ router.patch('/:id', userController.patchUser); // Nova rota PATCH
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID do usuário
  *     responses:
  *       '200':
  *         description: Usuário deletado com sucesso
